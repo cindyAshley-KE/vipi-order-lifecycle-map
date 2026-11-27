@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order lifecycle map | Cindy Ashley</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F0E3;--surface:#FFFAF1;--ink:#3A2217;--muted:#6B5446;--line:#DCCDB6;--accent:#5C6325;--mauve:#B58BA9;
+--cus:#8A3FD1;--ven:#D6403A;--rid:#C9A000;--sys:#5C6325;
+--head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Newsreader",Georgia,"Times New Roman",serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2A1A12;--surface:#3A261C;--ink:#F4EBDD;--muted:#CDBBA8;--line:#5A4235;--accent:#B9C66B;--mauve:#C9A3BE;--cus:#C08CF5;--ven:#F0817C;--rid:#E8C84A;--sys:#B9C66B}}
+:root[data-theme="dark"]{--bg:#2A1A12;--surface:#3A261C;--ink:#F4EBDD;--muted:#CDBBA8;--line:#5A4235;--accent:#B9C66B;--mauve:#C9A3BE;--cus:#C08CF5;--ven:#F0817C;--rid:#E8C84A;--sys:#B9C66B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.05rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.3rem;font-weight:700}
+.wrap{max-width:72rem;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+.lede{color:var(--muted);max-width:62ch;font-size:1.15rem}
+.legend{display:flex;gap:1.2rem;flex-wrap:wrap;font-family:var(--head);font-size:.85rem;margin:1rem 0 1.5rem;color:var(--muted)}
+.legend i{display:inline-block;width:1.4rem;height:.9rem;border-radius:3px;vertical-align:middle;margin-right:.4rem;border:1.5px solid var(--muted)}
+.legend i.d{border-style:dashed}
+.head,.stage{display:grid;grid-template-columns:8rem repeat(4,1fr);gap:.6rem}
+.head{font-family:var(--head);font-weight:700;font-size:.9rem;margin-bottom:.6rem}
+.head span{border-bottom:4px solid var(--c);padding-bottom:.3rem}
+.stage{margin-bottom:.6rem}
+.lab{font-family:var(--head);font-weight:700;font-size:.9rem;padding-top:.3rem}
+.lab b{display:block;color:var(--accent);font-size:1.4rem}
+.cell{background:var(--surface);border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:.6rem .7rem;font-family:var(--head);font-size:.84rem;line-height:1.4}
+.cell.todo{border-style:dashed;border-left-style:solid;background:transparent}
+.cell.e{border:0;background:none;padding:0}
+.cell .tag{display:block;font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.2rem;letter-spacing:.03em}
+.cus{--c:var(--cus)}.ven{--c:var(--ven)}.rid{--c:var(--rid)}.sys{--c:var(--sys)}
+.ctl{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:2rem 0}
+.ctl div{border:1px solid var(--line);border-radius:8px;padding:.8rem;background:var(--surface);font-family:var(--head);font-size:.9rem}
+.ctl b{display:block;margin-bottom:.2rem}
+ul{padding-left:1.1rem}
+li{margin-bottom:.3rem}
+.note{font-family:var(--head);font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;counter-reset:c;margin:0 0 .6rem}.chips li{counter-increment:c;font-family:var(--head);font-size:.85rem;border:1px solid var(--line);border-radius:99px;padding:.25rem .8rem;background:var(--surface)}.chips li::before{content:counter(c) ". ";color:var(--accent);font-weight:700}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.2rem;margin:.6rem 0 1.6rem}
+figure{margin:0}figcaption{font-family:var(--head);font-size:.8rem;color:var(--muted);margin-top:.4rem}
+.ph{--p:#A347F0;--t:#fff;border:3px solid #2b2b2b;border-radius:14px;overflow:hidden;background:#F6F4FB;color:#1F2937;font:11px/1.35 var(--head);max-width:11rem}
+.ph.cu{--p:#A347F0;--t:#fff}.ph.ve{--p:#E23B36;--t:#fff}.ph.ri{--p:#FFD400;--t:#1A1A1A;background:#FFFBE6}.ph.ad{--p:#5B5BA6;--t:#fff;max-width:none}
+.ph .h{background:var(--p);color:var(--t);padding:.45rem .55rem;font-weight:700;font-size:.8rem}
+.ph .b{padding:.5rem;display:grid;gap:.3rem}.ph p{margin:0;color:#4B5563;font-size:.72rem;line-height:1.3}
+.ph .x{background:#fff;border:1px solid #DDD;border-radius:5px;padding:.3rem .4rem}.ph .x.hl{border:2px solid var(--p);font-weight:700}
+.ph .r{display:flex;justify-content:space-between;gap:.3rem}.ph .r.c span{background:#fff;border:1px solid var(--p);border-radius:99px;padding:.1rem .45rem;font-size:.68rem}
+.ph .k{background:var(--p);color:var(--t);border-radius:5px;padding:.3rem;text-align:center;font-weight:700;flex:1}
+.ph .k.o{background:#fff;color:#333;border:1px solid var(--p)}.ph .k.d{background:#E02020;color:#fff}.ph .k.g{background:#5BB52B;color:#fff}
+.panel .b.grid{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}.panel .ph{width:100%}
+@media (max-width:900px){
+ .head{display:none}
+ .stage{grid-template-columns:1fr;margin-bottom:1.4rem;padding-top:.8rem;border-top:1px solid var(--line)}
+ .lab b{display:inline;margin-right:.4rem}
+ .cell.e{display:none}
+ .cell::before{content:attr(data-who);display:block;font-size:.7rem;font-weight:700;color:var(--c);margin-bottom:.2rem;letter-spacing:.03em}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="note"><a href="https://cindyashley-ke.github.io/" style="color:var(--accent)">&larr; Back to Cindy Ashley’s portfolio</a></p>
+<h1>VIPI order lifecycle map</h1>
+<p class="lede">What the customer, vendor, and rider each see from the moment an order is placed, and where the system steps in. Built from the live apps, with every screen redrawn so that no personal details show.</p>
+
+<div class="head"><span></span><span style="--c:var(--cus)">Customer app</span><span style="--c:var(--ven)">Vendor app</span><span style="--c:var(--rid)">Rider app</span><span style="--c:var(--sys)">System</span></div>
+
+<section class="stage"><div class="lab"><b>1</b>Choose items</div>
+<div class="cell cus" data-who="CUSTOMER">Cart lists each item with a photo, price, quantity controls, and a running total. A note box is for vendor instructions, and <em>Schedule</em> lets the customer pick a later date and time.</div>
+<div class="cell ven" data-who="VENDOR">A scheduled order shows a timeline with the <em>Order Placed</em> time and the <em>Scheduled For</em> time, plus the delivery type.</div><div class="cell e"></div>
+<div class="cell sys" data-who="SYSTEM">Shows an <em>In Stock</em> label on every item before checkout.</div></section>
+
+<section class="stage"><div class="lab"><b>2</b>Delivery or pickup</div>
+<div class="cell cus" data-who="CUSTOMER">Picks delivery or pickup, confirms the address, and can add a tip for the driver.</div>
+<div class="cell e"></div><div class="cell e"></div>
+<div class="cell sys" data-who="SYSTEM">Calculates delivery charges and shows a bill summary.</div></section>
+
+<section class="stage"><div class="lab"><b>3</b>Pay</div>
+<div class="cell cus" data-who="CUSTOMER">Chooses wallet or M-Pesa, can apply a coupon, and sees an itemised bill: items, delivery, service charge, convenience fee, total. For M-Pesa, enters a number that is only used for this payment.</div>
+<div class="cell e"></div><div class="cell e"></div>
+<div class="cell sys" data-who="SYSTEM">Sends an M-Pesa payment request and shows a countdown while it waits for confirmation. The customer can cancel.</div></section>
+
+<section class="stage"><div class="lab"><b>4</b>Order placed</div>
+<div class="cell cus" data-who="CUSTOMER">Confirmation shows order number, payment method, and total paid, with a Track Order button.</div>
+<div class="cell ven" data-who="VENDOR">New order appears under <em>New</em> with order number, total, items, order type, and a <em>paid</em> status. Accept or Reject.</div>
+<div class="cell e"></div>
+<div class="cell sys" data-who="SYSTEM">Order reaches the vendor already marked as paid.</div></section>
+
+<section class="stage"><div class="lab"><b>5</b>Vendor accepts</div>
+<div class="cell cus" data-who="CUSTOMER">Tracking moves to <em>Order Accepted</em>. The customer can cancel by choosing a reason. If the vendor has already started preparing the order, a 10% cancellation fee applies, because the vendor has made something that will not be collected.</div>
+<div class="cell ven" data-who="VENDOR">Taps Accept. The order then moves through the Ongoing and Ready tabs. Picked-up orders show under <em>Collected</em>, in the same layout as <em>History</em> under <em>Completed</em>.</div>
+<div class="cell e"></div>
+<div class="cell sys" data-who="SYSTEM">Any cancelled order triggers an automatic refund to the customer’s M-Pesa or wallet, in full unless the customer cancelled during preparation (then a 10% fee applies). It then shows in the vendor’s <em>History</em> under <em>Cancelled</em>, marked refunded. The customer’s reason is saved as a note that everyone can see.</div></section>
+<section class="stage"><div class="lab"><b>6</b>Rider assigned</div>
+<div class="cell cus" data-who="CUSTOMER">Tracking shows <em>Driver Assigned</em>, with the driver’s name and a contact number.</div>
+<div class="cell e"></div>
+<div class="cell rid" data-who="RIDER">Gets a <em>New Delivery Request</em> with order ID, vendor, drop-off, and distance. After Accept: earning shown, chat and call buttons, <em>Arrived At Store</em>, route to vendor, and <em>Cancel request</em>.</div>
+<div class="cell sys" data-who="SYSTEM">Sends the request to riders and updates tracking once one accepts.</div></section>
+<section class="stage"><div class="lab"><b>7</b>Preparing and pickup</div>
+<div class="cell cus" data-who="CUSTOMER">Tracking steps: <em>Driver Reached Vendor</em>, <em>Order Preparing</em>, <em>Order Ready</em>, <em>Order Picked Up</em>.</div>
+<div class="cell ven" data-who="VENDOR">Prepared orders sit in the <em>Ready</em> tab. Tapping <em>Pick-Up</em> triggers the picked-up and out-for-delivery steps for the driver.</div>
+<div class="cell rid" data-who="RIDER">Taps <em>Arrived At Store</em>, then collects the order.</div>
+<div class="cell sys" data-who="SYSTEM">Each action updates the customer’s tracking timeline.</div></section>
+<section class="stage"><div class="lab"><b>8</b>On the way</div>
+<div class="cell cus" data-who="CUSTOMER"><em>Track Order</em> shows <em>On The Way</em>, driver and vendor details, and the delivery code (OTP).</div>
+<div class="cell e"></div>
+<div class="cell rid" data-who="RIDER">The main button changes to <em>Delivered</em>. A route to the customer is one tap away.</div>
+<div class="cell sys" data-who="SYSTEM">Shows the customer a delivery code while the order is on its way.</div></section>
+<section class="stage"><div class="lab"><b>9</b>Handover</div>
+<div class="cell cus" data-who="CUSTOMER">Gives the code to the rider. Tracking shows <em>Driver Reached You</em>.</div>
+<div class="cell e"></div>
+<div class="cell rid" data-who="RIDER">Taps <em>Delivered</em>. The <em>Verify OTP</em> screen asks for the customer’s code, then <em>Continue</em> completes the delivery.</div>
+<div class="cell sys" data-who="SYSTEM">The order cannot be completed without the code. If a customer sees no code, the rider is told to contact admin or update the app.</div></section>
+<section class="stage"><div class="lab"><b>10</b>Delivered and paid</div>
+<div class="cell cus" data-who="CUSTOMER">Sees <em>Order Delivered</em>, with <em>Rate</em> and <em>Help</em> buttons.</div>
+<div class="cell e"></div>
+<div class="cell rid" data-who="RIDER">The <em>Earning</em> tab shows available balance, the withdrawable amount (a minimum reserve stays in the wallet), earnings for today, this week and this month, and total orders. <em>Withdraw</em> sends money to M-Pesa, with a button to check M-Pesa details. Riders also earn points for deliveries and redeem them for items.</div>
+<div class="cell sys" data-who="SYSTEM · ADMIN SETTINGS">Withdrawal rules are set by admin: a security reserve, a minimum number of completed rides before the first withdrawal (set to 5), optional limits and cooldown, and optional admin approval. Riders only see them when they try to withdraw.</div></section>
+<h2>What the customer sees: the tracking timeline</h2>
+<ol class="chips"><li>Order Received</li><li>Order Accepted</li><li>Driver Assigned</li><li>Driver Reached Vendor</li><li>Order Preparing</li><li>Order Ready</li><li>Order Picked Up</li><li>On The Way</li><li>Driver Reached You</li><li>Order Delivered</li></ol>
+<p class="note">Ten statuses, each updated by an action from the vendor or rider. This is how the customer follows the order without calling anyone.</p>
+<h2>The screens, redrawn</h2>
+<p class="note">Every screen below is a redrawn wireframe. Names, phone numbers, addresses, order numbers, codes, and amounts are removed. The number in each caption is the stage it belongs to.</p>
+<h3>Customer app</h3>
+<div class="shots"><figure><div class="ph cu"><div class="h">Cart</div><div class="b"><div class="x">Item · In Stock · qty</div><div class="x">Item · In Stock · qty</div><p>Instructions for vendor</p><div class="k o">Schedule for later</div><div class="r"><span>Total</span><span>KES ••</span></div><div class="k">Continue</div></div></div><figcaption>1 · Choose items</figcaption></figure><figure><div class="ph cu"><div class="h">Schedule order</div><div class="b"><p>Pick a date and time</p><div class="r"><span>Date</span><span>••/••/••••</span></div><div class="r"><span>Time</span><span>••:•• pm</span></div><div class="k o">Deliver Now</div><div class="k">Schedule</div></div></div><figcaption>1 · Schedule (optional)</figcaption></figure><figure><div class="ph cu"><div class="h">Delivery</div><div class="b"><div class="r c"><span>Delivery</span><span>Pickup</span></div><div class="x">Address</div><div class="x">Add a tip for the driver</div><div class="r"><span>Items</span><span>KES ••</span></div><div class="r"><span>Delivery charges</span><span>KES ••</span></div><div class="k">Continue with Delivery</div></div></div><figcaption>2 · Delivery</figcaption></figure><figure><div class="ph cu"><div class="h">Billing</div><div class="b"><div class="r c"><span>Wallet</span><span>M-Pesa</span></div><div class="x">Apply coupon</div><div class="r"><span>Items</span><span>KES ••</span></div><div class="r"><span>Delivery fee</span><span>KES ••</span></div><div class="r"><span>Service charge</span><span>KES ••</span></div><div class="r"><span>Convenience fee</span><span>KES ••</span></div><div class="r"><span>Total</span><span>KES ••</span></div><div class="k">Continue</div></div></div><figcaption>3 · Pay</figcaption></figure><figure><div class="ph cu"><div class="h">Waiting for payment</div><div class="b"><p>Complete the request on your phone</p><div class="x">Countdown 00:••</div><p>Do not close this screen</p><div class="k d">Cancel Payment</div></div></div><figcaption>3 · Waiting for M-Pesa</figcaption></figure><figure><div class="ph cu"><div class="h">Order Placed</div><div class="b"><p>Your order has been confirmed</p><div class="r"><span>Order no</span><span>ORD-••••</span></div><div class="r"><span>Method</span><span>M-Pesa</span></div><div class="r"><span>Total paid</span><span>KES ••</span></div><div class="k">Track Order</div></div></div><figcaption>4 · Order placed</figcaption></figure><figure><div class="ph cu"><div class="h">Track Order</div><div class="b"><div class="x">On The Way</div><div class="x">Delivery code (OTP): ••••</div><div class="x">Vendor details</div><div class="x">Driver details</div><div class="k o">Order Details</div></div></div><figcaption>8 · Track order</figcaption></figure><figure><div class="ph cu"><div class="h">Cancel Order</div><div class="b"><p>Pick a reason: delivery too long, vendor slow to confirm, no longer needed, rider slow, ordered by mistake, wrong address</p><p>Confirmation warns of a 10% cancellation fee. It applies only if preparation has started.</p><div class="k">Cancel order</div></div></div><figcaption>5 · Cancel an order</figcaption></figure></div>
+<h3>Vendor app</h3>
+<div class="shots"><figure><div class="ph ve"><div class="h">Orders</div><div class="b"><p>New · Ongoing · Ready · Collected · Scheduled</p><div class="x">ORD-•••• · KES ••</div><div class="x">Customer · address</div><div class="r"><span>Payment</span><span>paid (M-Pesa)</span></div><div class="x">Items</div><div class="r"><div class="k d">Reject</div><div class="k">Accept</div></div></div></div><figcaption>4 · New order</figcaption></figure><figure><div class="ph ve"><div class="h">Orders: Ready</div><div class="b"><div class="x">ORD-•••• · KES ••</div><div class="x">Items · paid</div><div class="k">Pick-Up</div></div></div><figcaption>7 · Ready</figcaption></figure><figure><div class="ph ve"><div class="h">History: Cancelled</div><div class="b"><div class="r c"><span>Completed</span><span>Cancelled</span></div><div class="x">ORD-•••• · KES ••</div><div class="r"><span>Payment</span><span>refunded (M-Pesa)</span></div><div class="x">ORD-•••• · KES ••</div><div class="r"><span>Payment</span><span>failed (M-Pesa)</span></div></div></div><figcaption>5 · Cancelled orders</figcaption></figure><figure><div class="ph ve"><div class="h">History: Completed</div><div class="b"><div class="r c"><span>Completed</span><span>Cancelled</span></div><div class="x">ORD-•••• · KES ••</div><div class="r"><span>Payment</span><span>paid (M-Pesa)</span></div><div class="r"><span>Order type</span><span>delivery</span></div><div class="x">ORD-•••• · KES ••</div><div class="r"><span>Payment</span><span>paid (wallet)</span></div></div></div><figcaption>5 · Completed orders (the Collected layout)</figcaption></figure><figure><div class="ph ve"><div class="h">Timeline</div><div class="b"><div class="x">Order Placed · ••:••</div><div class="x">Scheduled For · ••:••</div><div class="r"><span>Delivery type</span><span>Pickup</span></div><div class="r"><span>Order ID</span><span>•••</span></div></div></div><figcaption>1 · Scheduled order</figcaption></figure><figure><div class="ph ve"><div class="h">Notes</div><div class="b"><p>Cancellation reason (customer)</p><div class="x">Vendor is taking too long to confirm</div></div></div><figcaption>5 · Cancellation note, seen by everyone</figcaption></figure></div>
+<h3>Rider app</h3>
+<div class="shots"><figure><div class="ph ri"><div class="h">Home</div><div class="b"><div class="x">New Delivery Request</div><div class="x">Customer · distance</div><div class="x">Vendor · drop-off</div><div class="r"><div class="k d">Decline</div><div class="k">Accept</div></div><div class="k o">Route to vendor</div></div></div><figcaption>6 · New request</figcaption></figure><figure><div class="ph ri"><div class="h">Home</div><div class="b"><div class="x">Order ID · earning</div><div class="x">Vendor · drop-off</div><p>Chat and call buttons</p><div class="k g">Arrived At Store</div><div class="k o">Route to vendor</div><div class="k d">Cancel request</div></div></div><figcaption>6 · After accepting</figcaption></figure><figure><div class="ph ri"><div class="h">Home</div><div class="b"><div class="x">Order ID · earning</div><div class="x">Vendor · drop-off</div><div class="k g">Delivered</div><div class="k o">Route to customer</div></div></div><figcaption>8 · Out for delivery</figcaption></figure><figure><div class="ph ri"><div class="h">Verify OTP</div><div class="b"><p>Confirm the code with the customer. No code on their app? Contact admin or update the app.</p><div class="x">Enter OTP</div><div class="k">Continue</div></div></div><figcaption>9 · Verify OTP</figcaption></figure><figure><div class="ph ri"><div class="h">Earning</div><div class="b"><div class="r"><span>Available</span><span>KES ••</span></div><div class="r"><span>Withdrawable</span><span>KES ••</span></div><p>A minimum reserve stays in the wallet</p><div class="r c"><span>Withdraw</span><span>Transactions</span><span>Points</span><span>Scan &amp; Pay</span></div><div class="r"><span>Today</span><span>KES ••</span></div><div class="r"><span>This month</span><span>KES ••</span></div><div class="r"><span>Total orders</span><span>••</span></div></div></div><figcaption>10 · Earnings</figcaption></figure><figure><div class="ph ri"><div class="h">Withdraw Amount</div><div class="b"><div class="r"><span>Wallet balance</span><span>KES ••</span></div><p>Minimum balance required</p><div class="x">Amount to withdraw</div><div class="k">Withdraw Amount</div><div class="k o">Check M-Pesa Details</div></div></div><figcaption>10 · Withdraw</figcaption></figure><figure><div class="ph ri"><div class="h">Redeem</div><div class="b"><p>Redeem points earned by delivering orders</p><div class="r"><span>Earned</span><span>••</span></div><div class="r"><span>Available</span><span>••</span></div><div class="x">Item · points needed</div><div class="k">Redeem</div></div></div><figcaption>10 · Points</figcaption></figure></div>
+<h3>Admin panel</h3>
+<figure class="panel"><div class="ph ad"><div class="h">Global wallet settings (applies to all drivers unless overridden)</div><div class="b grid">
+<div class="x">Signup wallet bonus</div><div class="x">Minimum wallet balance (security reserve)</div><div class="x">Max withdrawal per request (0 = no limit)</div><div class="x">Daily withdrawal limit (0 = no limit)</div><div class="x">Withdrawal cooldown (hours between requests)</div><div class="x">Require admin approval before processing: on</div><div class="x hl">Minimum completed rides before withdrawal: 5</div><div class="k">Save Global Settings</div></div></div><figcaption>10 · Where the 5-order rule is set. Riders see it only when they try to withdraw.</figcaption></figure>
+<h2>Controls added from operations feedback</h2>
+<div class="ctl">
+<div><b>Delivery code (steps 8 and 9)</b>Stops orders being marked delivered when they were not.</div>
+<div><b>Withdrawal threshold (step 10)</b>Removes the reward for completing an order early.</div>
+<div><b>Automatic refunds (step 5)</b>Cancelled orders are refunded without anyone having to remember.</div>
+<div><b>Admin payments (outside the flow)</b>One-off, labelled payments for offer balances and offline rider orders.</div>
+</div>
+
+</div>
+</body>
+</html>
